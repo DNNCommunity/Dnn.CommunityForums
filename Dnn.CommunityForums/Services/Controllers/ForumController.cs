@@ -26,7 +26,6 @@ namespace DotNetNuke.Modules.ActiveForums.Services.Controllers
     using System.Net;
     using System.Net.Http;
     using System.Web.Http;
-    using System.Web.UI;
 
     using DotNetNuke.Web.Api;
 
@@ -416,7 +415,7 @@ namespace DotNetNuke.Modules.ActiveForums.Services.Controllers
         {
             try
             {
-                if (userId > 0)
+                if (userId > 0 && (this.UserInfo.IsAdmin || this.UserInfo.UserID == userId))
                 {
                     var subscriptions = new DotNetNuke.Modules.ActiveForums.Controllers.SubscriptionController().SubscribedForums(portalId: this.ActiveModule.PortalID, moduleId: this.ForumModuleId, userId: userId);
                     return this.Request.CreateResponse(HttpStatusCode.OK, subscriptions);
