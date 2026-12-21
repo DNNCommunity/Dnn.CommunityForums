@@ -68,7 +68,9 @@ namespace DotNetNuke.Modules.ActiveForums
 
         public bool AllowHTML => Utilities.CanUserPostHTML(this.ForumInfo, this.ForumUser);
 
-        public bool AllowScripts => this.ForumInfo.FeatureSettings.AllowScript;
+        // ALLOWSCRIPT-IGNORED: forum "Allow Scripts" setting is no longer honored.
+        // public bool AllowScripts => this.ForumInfo.FeatureSettings.AllowScript;
+        public bool AllowScripts => false;
 
         #region Event Handlers
         protected override void OnLoad(EventArgs e)

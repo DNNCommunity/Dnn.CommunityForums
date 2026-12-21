@@ -231,6 +231,7 @@ namespace DotNetNuke.Modules.ActiveForums
     public class ForumSettingKeys
     {
         public const string AllowHTML = "ALLOWHTML";
+        // ALLOWSCRIPT-IGNORED: setting is still stored but no longer honored when cleaning posts.
         public const string AllowScript = "ALLOWSCRIPT";
         public const string AllowSubscribe = "ALLOWSUBSCRIBE";
         public const string AllowEmoticons = "ALLOWEMOTICONS";

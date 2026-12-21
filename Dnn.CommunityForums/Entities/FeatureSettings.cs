@@ -77,6 +77,7 @@ namespace DotNetNuke.Modules.ActiveForums.Entities
         public bool AllowRSS => Utilities.SafeConvertBool(this.featureSettings[ForumSettingKeys.AllowRSS]);
 
         [IgnoreColumn]
+        // ALLOWSCRIPT-IGNORED: setting is still stored but no longer honored when cleaning posts.
         public bool AllowScript => Utilities.SafeConvertBool(this.featureSettings[ForumSettingKeys.AllowScript]);
 
         [IgnoreColumn]

@@ -144,7 +144,7 @@ namespace DotNetNuke.Modules.ActiveForums
         public override int Reply_Save(int PortalId, int TopicId, int ReplyId, int ReplyToId, int StatusId, bool IsApproved, bool IsDeleted, string Subject, string Body, DateTime DateCreated, DateTime DateUpdated, int AuthorId, string AuthorName, string IPAddress)
         {
             Subject = Utilities.NormalizeHtmlForStorage(Subject);
-            Body = Utilities.NormalizeHtmlForStorage(Body);
+            Body = Utilities.NormalizeBodyForStorage(Body);
             return DotNetNuke.Data.SqlDataProvider.Instance().ExecuteScalar<int>("communityforums_Reply_Save", PortalId, TopicId, ReplyId, ReplyToId, StatusId, IsApproved, IsDeleted, Subject, Body, DateCreated, DateUpdated, AuthorId, AuthorName, IPAddress);
         }
 
@@ -211,8 +211,8 @@ namespace DotNetNuke.Modules.ActiveForums
         public override int Topics_Save(int PortalId, int ModuleId, int TopicId, int ViewCount, int ReplyCount, bool IsLocked, bool IsPinned, string TopicIcon, int StatusId, bool IsApproved, bool IsDeleted, bool IsAnnounce, bool IsArchived, DateTime AnnounceStart, DateTime AnnounceEnd, string Subject, string Body, string Summary, DateTime DateCreated, DateTime DateUpdated, int AuthorId, string AuthorName, string IPAddress, int TopicType, int priority, string URL)
         {
             Subject = Utilities.NormalizeHtmlForStorage(Subject);
-            Body = Utilities.NormalizeHtmlForStorage(Body);
-            Summary = Utilities.NormalizeHtmlForStorage(Summary);
+            Body = Utilities.NormalizeBodyForStorage(Body);
+            Summary = Utilities.CleanSummary(Summary);
             return DotNetNuke.Data.SqlDataProvider.Instance().ExecuteScalar<int>("communityforums_Topics_Save", PortalId, ModuleId, TopicId, ViewCount, ReplyCount, IsLocked, IsPinned, TopicIcon, StatusId, IsApproved, IsDeleted, IsAnnounce, IsArchived, Null.GetNull(AnnounceStart, DBNull.Value), Null.GetNull(AnnounceEnd, DBNull.Value), Subject, Body, Summary, DateCreated, DateUpdated, AuthorId, AuthorName, IPAddress, TopicType, priority, URL);
         }
 
