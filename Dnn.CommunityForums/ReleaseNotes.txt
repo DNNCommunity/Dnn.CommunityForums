@@ -17,6 +17,11 @@
     <div class="dnnClear">
         <h2 class="muy-importante">Important Upgrade Notes</h2>
         <p>
+            <strong>VERY IMPORTANT:</strong> This release contains important security updates.</strong>.
+
+
+        </p>
+        <p>
             <strong>VERY IMPORTANT:</strong> The MINIMUM DNN Platform version for this release is now <strong>DNN 9.13</strong>.
 
             <br />
@@ -46,7 +51,7 @@
             DNN Community Forums Release Notes
         </h2>
         <h3>
-            10.02.00
+            10.03.00
         </h3>
 <!--       
         <p>
@@ -75,10 +80,12 @@
         <h4>New Features &amp; Enhancements</h4>
         <ul>
         
-            <li>NEW: Turkish language localization (Thanks <a target="_blank" href="https://github.com/idumlupinar">Ismet D.</a>!!! (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2024">PR 2024</a>)</li>
-            <li>ENHANCED: HTML decoding for TipTap editor icon tooltips to support accented languages (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issue/2030">PR 2030</a>)</li>
-            <li>ENHANCED: Improved styling of TipTap editor icons (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2020">PR 2020</a>)</li>
-            <li>ENHANCED: Larger forum list box in search UI (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issue/2029">PR 2029</a>)</li>
+            <li>ENHANCED: Improved security features (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/">PR withheld</a>)</li>
+            <li>ENHANCED: 'Edit User' admin panel now localized (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2043">PR 2043</a>)</li>
+            <li>ENHANCED: Improved admin dialog styling (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2050">PR 2050</a>)</li>
+            <li>ENHANCED: Improved word-breaking styling in topic descriptions (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2050">PR 2050</a>)</li>
+            <li>ENHANCED: Improved styling of toolbar icons (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2059">PR 2059</a>)</li>
+            <li>ENHANCED: Moved lesser-used post actions to submenu for cleaner UI (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/pull/2069">PR 2069</a>)</li>
             
 <!--
             
@@ -91,13 +98,13 @@
         <h4>Bug Fixes</h4>
 
         <ul>
+          <li>None at this time.</li> 
+<!--     
             <li>FIX: Error when saving in "My Settings" (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2031">Issue 2031</a>)</li>
             <li>FIX: What's New module not showing new posts (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2032">Issue 2032</a>)</li>
             <li>FIX: Changing sort order in topic view not working with friendly URLs (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2033">Issue 2033</a>)</li>
             <li>FIX: Installer showing incorrect license text (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2027">Issue 2027</a>)</li>
           
-<!--     
-          <li>None at this time.</li> 
             <li>FIX: Better handling of bad URL parameters (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/1983">Issue 1983</a>)</li>
         
 -->         
@@ -106,8 +113,13 @@
 
         <h4>Tasks / Development Updates (and Technical Debt Reduction)</h4>
         <ul>
-            <li>Move split-related APIs to TopicController and ForumController (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/1850">Issue 1850</a>)</li>
-            <li>10.02.00 Release Prep (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2038">Issue 2038</a>)</li>
+            <li>Removed JQuery UI dependency (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2018">Issue 2018</a>)</li>
+            <li>Removed Knockout code dependency in attachments manager (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/1843">Issue 1843</a>)</li>
+            <li>Updated Sass dependency to get updated source-map-js in delivered community-bootstrap theme (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2042">Issue 2042</a>)</li>
+            <li>Centralized HTML encoding for JavaScript localized resources (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2046">Issue 2046</a>)</li>
+            <li>Improved unit tests for repository and notifications  (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2054">Issue 2054</a>)</li>
+            <li>Remove unused "blank.html" file (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2047">Issue 2047</a>)</li>
+            <li>10.03.00 Release Prep (<a target="_blank" href="https://github.com/DNNCommunity/Dnn.CommunityForums/issues/2064">Issue 2064</a>)</li>
             
 <!--
 
