@@ -1,0 +1,129 @@
+SET NOCOUNT ON
+GO
+
+
+/* issue 2071 - begin - updates to communityforums_UI_TopicView  */
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}communityforums_UI_TopicView]') AND type in (N'P', N'PC'))
+	DROP PROCEDURE {databaseOwner}[{objectQualifier}communityforums_UI_TopicView]
+GO
+
+CREATE PROCEDURE {databaseOwner}{objectQualifier}communityforums_UI_TopicView
+@PortalId int,
+@ModuleId int,
+@ForumId int,
+@TopicId int,
+@UserId int,
+@RowIndex int,
+@MaxRows int,
+@IsSuperUser bit = 0,
+@Sort varchar(10) = 'ASC'
+AS
+--Forum/Group/Topic Info
+DECLARE @LastPostId int
+DECLARE @ReplyCount int
+SET @ReplyCount = (SELECT Count(ReplyId) FROM {databaseOwner}{objectQualifier}communityforums_Replies WHERE TopicId = @TopicId AND IsDeleted = 0 AND IsApproved = 1)
+DECLARE @Tags nvarchar(1000)
+SET @Tags = RTRIM(IsNull({databaseOwner}{objectQualifier}communityforums_Topics_GetTags(@TopicId), ''))
+BEGIN
+SELECT
+	v.ForumGroupId,
+	v.ModuleId,
+	v.GroupName,
+	v.GroupActive,
+	v.GroupHidden,
+	v.ForumId,
+	v.ParentForumId,
+	v.ForumName,
+	v.ForumDesc,
+	v.ForumActive,
+	v.ForumHidden,
+	v.TotalTopics,
+	ISNULL(v.TotalReplies, 0) AS TotalReplies,
+	v.GroupSettingsKey,
+	v.ForumSettingsKey,
+	IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings WHERE (ModuleId = v.ModuleId) AND (SettingName = 'ALLOWRSS') AND (SettingsKey = v.ForumSettingsKey)), 0) AS AllowRSS,
+	IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings WHERE (ModuleId = v.ModuleId) AND (SettingName = 'ALLOWHTML') AND (SettingsKey = v.ForumSettingsKey)), 0) AS AllowHTML,
+	IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings WHERE (ModuleId = v.ModuleId) AND (SettingName = 'ALLOWLIKES') AND (SettingsKey = v.ForumSettingsKey)), 0) AS AllowLikes,
+	IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings WHERE (ModuleId = v.ModuleId) AND (SettingName = 'ALLOWTAGS') AND (SettingsKey = v.ForumSettingsKey)), 0) AS AllowTags,
+	FT.TopicId,
+	(SELECT ISNULL(AVG(Rating), 0) FROM {databaseOwner}{objectQualifier}communityforums_Topics_Ratings WHERE (TopicId = @TopicId)) AS TopicRating,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.DateCreated, '') ELSE IsNull(R.DateCreated, '') END AS LastPostDate,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.AuthorId, '') ELSE IsNull(R.AuthorId, '') END AS LastPostAuthorId,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.AuthorName, '') ELSE IsNull(R.AuthorName, '') END AS LastPostAuthorName,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.UserName, '') ELSE IsNull(R.Username, '') END AS LastPostUserName,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.FirstName, '') ELSE IsNull(R.FirstName, '') END AS LastPostFirstName,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.LastName, '') ELSE IsNull(R.LastName, '') END AS LastPostLastName,
+	CASE WHEN FT.LastReplyId IS NULL THEN IsNull(T.DisplayName, '') ELSE IsNull(R.DisplayName, '') END AS LastPostDisplayName,
+	T.Subject, T.Summary, T.Body, T.AuthorId, T.AuthorName, T.Username, T.FirstName, T.LastName,
+	T.DisplayName, T.DateCreated, T.DateUpdated, T.ViewCount, @ReplyCount AS ReplyCount, T.IsPinned, T.IsLocked, T.StatusId, T.TopicIcon, T.TopicType, @Tags AS Tags,
+	{databaseOwner}{objectQualifier}communityforums_Poll.PollID,
+	aft.NextTopic,
+	aft.PrevTopic,
+	t.URL,
+	T.AuthorName AS TopicAuthor,
+	aft.IsAnnounce, aft.AnnounceStart, aft.AnnounceEnd, aft.IsApproved, aft.IsDeleted, aft.IsRejected, aft.IsArchived, aft.Priority,
+	aft.ContentId, C.IPAddress,
+	COALESCE((SELECT COUNT(*) FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions WHERE (ForumId = @ForumId) AND (TopicId = @TopicId)), 0) AS TopicSubscriberCount,
+	COALESCE((SELECT COUNT(*) FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions WHERE (ForumId = @ForumId) AND (TopicId = 0)), 0) AS ForumSubscriberCount
+FROM
+	{databaseOwner}{objectQualifier}communityforums_Topics aft
+	INNER JOIN {databaseOwner}{objectQualifier}communityforums_ForumTopics AS FT ON aft.TopicId = FT.TopicId
+	INNER JOIN {databaseOwner}{objectQualifier}vw_communityforums_GroupForum AS v ON FT.ForumId = v.ForumId
+	INNER JOIN {databaseOwner}{objectQualifier}vw_communityforums_ForumTopics AS T ON FT.TopicId = T.TopicId
+	LEFT OUTER JOIN {databaseOwner}{objectQualifier}vw_communityforums_ForumReplies AS R ON FT.LastReplyId = R.ReplyId AND FT.LastReplyId IS NOT NULL
+	LEFT OUTER JOIN {databaseOwner}{objectQualifier}communityforums_Poll ON T.TopicId = {databaseOwner}{objectQualifier}communityforums_Poll.TopicId
+	LEFT OUTER JOIN {databaseOwner}{objectQualifier}communityforums_Content AS C ON C.ContentId = aft.ContentId
+WHERE (v.ForumActive = 1) AND (v.ModuleId = @ModuleId) AND (v.ForumId = @ForumId) AND (FT.TopicId = @TopicId)
+END
+--Forum Security
+BEGIN
+	SELECT p.* FROM {databaseOwner}{objectQualifier}communityforums_Permissions AS p INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums AS f ON f.PermissionsId = p.PermissionsId WHERE f.ForumId = @ForumId
+END
+--Get Topic and Replies
+	SELECT ForumId, TopicId, ReplyId, [Subject], Summary, AuthorId, StatusId, AuthorName, UserName, FirstName, LastName,
+			DisplayName, DateCreated, DateUpdated, Body, TopicCount, ReplyCount, ViewCount, AnswerCount,
+			RewardPoints, UserDateCreated, DateLastActivity, UserCaption, [Signature], SignatureDisabled,
+			UserPostCount, UserTotalPoints, IPAddress, AvatarDisabled, MemberSince,
+			ContentId, IsUserOnline, ReplyToId, IsApproved,
+			@Tags AS Tags
+
+	FROM
+(
+		SELECT T.ForumId, T.TopicId, T.ReplyId, T.Subject, T.Summary, T.AuthorId, T.StatusId, IsNull(T.AuthorName, 'anon') AS AuthorName, IsNull(T.Username, IsNull(T.AuthorName, 'anon')) AS Username,
+		IsNull(T.FirstName, '') AS FirstName, IsNull(T.LastName, '') AS LastName,
+		IsNull(T.DisplayName, T.AuthorName) AS DisplayName,
+		T.DateCreated, T.DateUpdated, C.Body, IsNull(P.TopicCount, 0) AS TopicCount, IsNull(P.ReplyCount, 0) AS ReplyCount,
+		IsNull(P.ViewCount, 0) AS ViewCount, IsNull(P.AnswerCount, 0) AS AnswerCount, IsNull(P.RewardPoints, 0) AS RewardPoints,
+		IsNull(P.DateCreated, '') AS UserDateCreated, IsNull(P.DateLastActivity, '') AS DateLastActivity,
+		IsNull(P.UserCaption, '') AS UserCaption, IsNull(P.Signature, '') AS [Signature], IsNull(P.SignatureDisabled, 0) AS SignatureDisabled,
+		UserPostCount = (IsNull(P.TopicCount, 0) + IsNull(P.ReplyCount, 0)),
+		UserTotalPoints = (IsNull(P.TopicCount, 0) + IsNull(P.ReplyCount, 0) + IsNull(P.AnswerCount, 0) + IsNull(P.RewardPoints, 0)),
+		C.IPAddress, IsNull(P.AvatarDisabled, 0) AS AvatarDisabled,
+		IsNull(P.DateCreated, '') AS MemberSince,
+		C.ContentId, IsUserOnline = (CASE WHEN DATEDIFF(mi, p.DateLastActivity, GETUTCDATE()) <= 1 THEN 1 ELSE 0 END), T.ReplyToId,
+		1 AS IsApproved, /* only approved content is returned from vw_communityforums_TopicView */
+		ROW_NUMBER() OVER (ORDER BY
+							CASE WHEN @Sort = 'DESC' THEN T.DateCreated END DESC,
+							CASE WHEN @Sort = 'ASC' THEN T.DateCreated END ASC
+							) AS RowRank
+		FROM {databaseOwner}{objectQualifier}vw_communityforums_TopicView AS T
+			INNER JOIN {databaseOwner}{objectQualifier}communityforums_Content AS C ON T.ContentId = C.ContentId
+			LEFT OUTER JOIN {databaseOwner}{objectQualifier}communityforums_UserProfiles AS P ON C.AuthorId = P.UserId AND P.PortalId = @PortalId
+		WHERE (T.TopicId = @TopicId)
+)
+	AS TopicWithRowNumbers
+	WHERE RowRank > @RowIndex AND RowRank <= (@RowIndex + @MaxRows)
+
+--Update View Count
+UPDATE {databaseOwner}{objectQualifier}communityforums_Topics SET ViewCount = (ViewCount + 1) WHERE TopicId = @TopicId
+IF @UserId > 0
+BEGIN
+	SELECT @LastPostId = IsNull(LastReplyId, 0) FROM {databaseOwner}{objectQualifier}communityforums_ForumTopics WHERE ForumId = @ForumId AND TopicId = @TopicId
+	EXEC {databaseOwner}{objectQualifier}communityforums_Forums_Tracking_UpdateUser @ModuleId, @UserId, @ForumId
+	SET @LastPostId = IsNull(@LastPostId, 0)
+	EXEC {databaseOwner}{objectQualifier}communityforums_Topics_Tracking_UpdateUser @ForumId, @TopicId, @LastPostId, @UserId
+	EXEC {databaseOwner}{objectQualifier}communityforums_UserProfiles_UpdateActivity @PortalId, @UserId
+END
+GO
+
+/* issue 2071 - end - updates to communityforums_UI_TopicView  */
