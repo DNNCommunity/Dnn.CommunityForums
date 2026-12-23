@@ -1,8 +1,9 @@
 SET NOCOUNT ON
 GO
 
+/* issue 2071 - begin - updates to SQL issues when multiple forum instances */
 
-/* issue 2071 - begin - updates to communityforums_UI_TopicView  */
+/* communityforums_UI_TopicView */
 IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}communityforums_UI_TopicView]') AND type in (N'P', N'PC'))
 	DROP PROCEDURE {databaseOwner}[{objectQualifier}communityforums_UI_TopicView]
 GO
@@ -126,4 +127,264 @@ BEGIN
 END
 GO
 
-/* issue 2071 - end - updates to communityforums_UI_TopicView  */
+
+/* communityforums_Subscriptions_Subscribers */
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}communityforums_Subscriptions_Subscribers]') AND type in (N'P', N'PC'))
+DROP PROCEDURE {databaseOwner}[{objectQualifier}communityforums_Subscriptions_Subscribers]
+GO
+
+CREATE PROCEDURE  {databaseOwner}[{objectQualifier}communityforums_Subscriptions_Subscribers]
+@PortalId int, 
+@ForumId int, 
+@TopicId int, 
+@SubType int
+AS
+DECLARE @CanSubscribe nvarchar(256)
+SET @CanSubscribe = (
+					SELECT p.CanSubscribe
+					FROM {databaseOwner}{objectQualifier}communityforums_Forums as f 
+					INNER JOIN {databaseOwner}{objectQualifier}communityforums_Permissions as p 
+					ON p.PermissionsId = f.PermissionsId
+					WHERE f.ForumId = @ForumId
+					)
+					
+DECLARE @subs TABLE (userid int, email nvarchar(255), topicsubscriber bit)
+
+/* get topic subscribers who are not superusers so need to check against roles allowed to be subscribers */
+INSERT INTO @subs 
+	(userid, email, topicsubscriber)
+	(SELECT s.UserId, u.Email, 1 AS topicsubscriber  
+		FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions AS s 		
+		INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums AS f 
+		ON f.ForumId = s.ForumId
+		INNER JOIN {databaseOwner}{objectQualifier}Users AS u 
+		ON  u.UserID = s.UserId 
+		AND u.IsSuperUser = 0 
+		AND u.IsDeleted = 0
+		INNER JOIN {databaseOwner}{objectQualifier}UserPortals AS up 
+		ON  up.UserId = u.UserID
+		AND up.PortalId = @PortalId
+		AND up.IsDeleted = 0
+		AND up.Authorised = 1
+		INNER JOIN {databaseOwner}{objectQualifier}UserRoles AS ur 
+		ON ur.UserID = u.UserID 
+		AND (
+					(ur.EffectiveDate IS NULL AND ur.ExpiryDate >= GETDATE()) /* DNN platform user roles still use native GETDATE() not GETUTCDATE() */
+				OR (ur.EffectiveDate IS NULL AND ur.ExpiryDate IS NULL)
+				OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate IS NULL)
+				OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate >= GETDATE())
+			)
+		INNER JOIN string_split(@CanSubscribe,';') AS r 
+			    ON cast(r.value as int) = ur.RoleId
+		WHERE 	(s.Mode = @SubType)
+		AND 	(s.TopicId = @TopicId)
+		AND (NOT EXISTS (SELECT * FROM @subs WHERE userid = s.UserId))
+	)
+
+/* get forum subscribers who are not superusers so need to check against roles allowed to be subscribers */
+INSERT INTO @subs 
+	(userid, email, topicsubscriber)
+	(SELECT s.UserId, u.Email, 0 AS topicsubscriber  
+		FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions AS s 		
+		INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums AS f 
+		ON f.ForumId = s.ForumId
+		INNER JOIN {databaseOwner}{objectQualifier}Users AS u 
+		ON  u.UserID = s.UserId 
+		AND u.IsSuperUser = 0
+		AND u.IsDeleted = 0
+		INNER JOIN {databaseOwner}{objectQualifier}UserPortals AS up 
+		ON  up.UserId = u.UserID
+		AND up.PortalId = @PortalId
+		AND up.IsDeleted = 0
+		AND up.Authorised = 1
+		INNER JOIN {databaseOwner}{objectQualifier}UserRoles AS ur 
+		ON ur.UserID = u.UserID 
+		AND (
+					(ur.EffectiveDate IS NULL AND ur.ExpiryDate >= GETDATE()) /* DNN platform user roles still use native GETDATE() not GETUTCDATE() */
+				OR (ur.EffectiveDate IS NULL AND ur.ExpiryDate IS NULL)
+				OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate IS NULL)
+				OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate >= GETDATE())
+			)
+		INNER JOIN string_split(@CanSubscribe,';') AS r 
+			    ON cast(r.value as int) = ur.RoleId
+		WHERE (s.Mode = @SubType)
+		AND (S.ForumId = @ForumId AND S.TopicId = 0)
+		AND (NOT EXISTS (SELECT * FROM @subs WHERE userid = s.UserId))
+	)
+
+
+/* get topic subscribers who are superusers  */
+INSERT INTO @subs 
+	(userid, email, topicsubscriber)
+	(SELECT s.UserId, u.Email, 1 AS topicsubscriber  
+		FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions AS s 		
+		INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums AS f 
+		ON f.ForumId = s.ForumId
+		INNER JOIN {databaseOwner}{objectQualifier}Users AS u 
+		ON  u.UserID = s.UserId 
+		AND u.IsSuperUser = 1 
+		AND u.IsDeleted = 0
+		INNER JOIN {databaseOwner}{objectQualifier}UserPortals AS up 
+		ON  up.UserId = u.UserID
+		AND up.PortalId = @PortalId
+		AND up.IsDeleted = 0
+		AND up.Authorised = 1
+		WHERE 	(s.Mode = @SubType)
+		AND 	(s.TopicId = @TopicId)
+		AND (NOT EXISTS (SELECT * FROM @subs WHERE userid = s.UserId))
+	)
+
+/* get forum subscribers who are superusers  */
+INSERT INTO @subs 
+	(userid, email, topicsubscriber)
+	(SELECT s.UserId, u.Email, 0 AS topicsubscriber  
+		FROM {databaseOwner}{objectQualifier}communityforums_Subscriptions AS s 		
+		INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums AS f 
+		ON f.ForumId = s.ForumId
+		INNER JOIN {databaseOwner}{objectQualifier}Users AS u 
+		ON  u.UserID = s.UserId 
+		AND u.IsSuperUser = 1 
+		AND u.IsDeleted = 0
+		INNER JOIN {databaseOwner}{objectQualifier}UserPortals AS up 
+		ON  up.UserId = u.UserID
+		AND up.PortalId = @PortalId
+		AND up.IsDeleted = 0
+		AND up.Authorised = 1
+		WHERE (s.Mode = @SubType)
+		AND (S.ForumId = @ForumId AND S.TopicId = 0)
+		AND (NOT EXISTS (SELECT * FROM @subs WHERE userid = s.UserId))
+	)
+
+/* get auto subscriptions based on roles */
+DECLARE @AutoSubscribe bit
+DECLARE @AutoSubscribeRoles nvarchar(255)
+DECLARE @TopicsOnly bit
+DECLARE @IsNewTopic bit
+SET @AutoSubscribe = IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings as S INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums as F ON F.ForumSettingsKey = S.SettingsKey AND F.ModuleId = S.ModuleId AND S.SettingName = 'AUTOSUBSCRIBEENABLED' AND F.ForumId  = @ForumId),0)
+SET @AutoSubscribeRoles = IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings as S INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums as F ON F.ForumSettingsKey = S.SettingsKey AND F.ModuleId = S.ModuleId AND S.SettingName = 'AUTOSUBSCRIBEROLES' AND F.ForumId  = @ForumId),'')
+SET @TopicsOnly = IsNull((SELECT SettingValue FROM {databaseOwner}{objectQualifier}communityforums_Settings as S INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums as F ON F.ForumSettingsKey = S.SettingsKey AND F.ModuleId = S.ModuleId AND S.SettingName = 'AUTOSUBSCRIBENEWTOPICSONLY' AND F.ForumId  = @ForumId),0)
+SET @IsNewTopic = 0
+IF (SELECT ReplyCount FROM {databaseOwner}{objectQualifier}communityforums_Topics WHERE TopicId = @TopicId) > 0
+	SET @IsNewTopic = 1
+
+If (@TopicsOnly = 1 AND @IsNewTopic = 0) OR (@TopicsOnly = 0)
+	BEGIN
+	IF @AutoSubscribe = 1 AND @AutoSubscribeRoles <> ''
+		BEGIN
+		
+			INSERT INTO @subs 
+			(userid, email, topicsubscriber)
+			(SELECT u.UserID, u.Email, 0 AS topicsubscriber  /*auto subscribers are never topic-specific subscribers */
+				FROM {databaseOwner}{objectQualifier}Users AS u 
+				INNER JOIN {databaseOwner}{objectQualifier}UserPortals AS up 
+				ON  up.UserId = u.UserID
+				AND up.PortalId = @PortalId
+				AND up.IsDeleted = 0
+				AND up.Authorised = 1
+				INNER JOIN {databaseOwner}{objectQualifier}UserRoles AS ur 
+				ON ur.UserID = u.UserID 
+				AND (
+							(ur.EffectiveDate IS NULL AND ur.ExpiryDate >= GETDATE()) /* DNN platform user roles still use native GETDATE() not GETUTCDATE() */
+						OR (ur.EffectiveDate IS NULL AND ur.ExpiryDate IS NULL)
+						OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate IS NULL)
+						OR (ur.EffectiveDate <= GETDATE() AND ur.ExpiryDate >= GETDATE())
+					)
+				INNER JOIN string_split(@AutoSubscribeRoles,';') AS r 
+				ON cast(r.value as int) = ur.RoleId
+				WHERE (u.IsDeleted = 0)
+				AND (NOT EXISTS (SELECT * FROM @subs WHERE userid = u.UserID))
+			)
+
+		END
+	END
+	
+/* return the results */	
+SELECT DISTINCT userid, email, topicsubscriber FROM @subs
+GO
+
+/* communityforums_Search_GetSearchItemsFromBegDate */
+
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}communityforums_Search_GetSearchItemsFromBegDate]') AND type in (N'P', N'PC'))
+DROP PROCEDURE {databaseOwner}[{objectQualifier}communityforums_Search_GetSearchItemsFromBegDate]
+GO
+
+CREATE PROCEDURE {databaseOwner}{objectQualifier}communityforums_Search_GetSearchItemsFromBegDate(@ModuleId int, @beginDateUtc datetime)
+AS
+SELECT
+    F.ForumGroupId,
+    FT.ForumId,
+    X.TopicId,
+    X.ReplyId,
+    X.ContentId,
+    X.DateCreated,
+    X.DateUpdated,
+    X.Summary,
+    X.Subject,
+    X.AuthorId,
+    X.Body,
+    X.IsDeleted,
+    X.IsApproved,
+    X.LikeCount,
+    RTRIM(IsNull({databaseOwner}{objectQualifier}communityforums_Topics_GetTags(X.TopicId),'')) AS Tags,
+    X.TopicURL,
+    F.PrefixURL AS ForumUrlPrefix,
+    G.PrefixURL AS ForumGroupUrlPrefix
+FROM
+(
+    SELECT
+        T.TopicId,
+        -1 AS ReplyId,
+        C.ContentId,
+        C.DateCreated,
+        C.DateUpdated,
+        C.Summary,
+        C.Subject,
+        C.AuthorId,
+        C.Body,
+        T.IsDeleted,
+        T.IsApproved,
+        T.URL AS TopicURL,
+        COALESCE(L.LikeCount, 0) AS LikeCount
+    FROM {databaseOwner}{objectQualifier}communityforums_Topics T
+    INNER JOIN {databaseOwner}{objectQualifier}communityforums_Content C ON C.ContentId = T.ContentId
+    LEFT OUTER JOIN (
+        SELECT PostId, COUNT(*) AS LikeCount
+        FROM {databaseOwner}{objectQualifier}communityforums_Likes
+        WHERE Checked = 1
+        GROUP BY PostId
+    ) L ON L.PostId = C.ContentId
+    WHERE C.DateUpdated BETWEEN @beginDateUtc AND GETUTCDATE()
+    UNION
+    SELECT
+        R.TopicId,
+        R.ReplyId,
+        C.ContentId,
+        C.DateCreated,
+        C.DateUpdated,
+        C.Summary,
+        C.Subject,
+        C.AuthorId,
+        C.Body,
+        R.IsDeleted,
+        R.IsApproved,
+        T.URL AS TopicURL,
+        COALESCE(L.LikeCount, 0) AS LikeCount
+    FROM {databaseOwner}{objectQualifier}communityforums_Replies R
+    INNER JOIN {databaseOwner}{objectQualifier}communityforums_Content C ON C.ContentId = R.ContentId
+    LEFT OUTER JOIN {databaseOwner}{objectQualifier}communityforums_Topics T ON T.TopicId = R.TopicId
+    LEFT OUTER JOIN (
+        SELECT PostId, COUNT(*) AS LikeCount
+        FROM {databaseOwner}{objectQualifier}communityforums_Likes
+        WHERE Checked = 1
+        GROUP BY PostId
+    ) L ON L.PostId = C.ContentId
+    WHERE C.DateUpdated BETWEEN @beginDateUtc AND GETUTCDATE()
+) X
+INNER JOIN {databaseOwner}{objectQualifier}communityforums_Topics T ON T.TopicId = X.TopicId
+INNER JOIN {databaseOwner}{objectQualifier}communityforums_ForumTopics FT ON FT.TopicId = T.TopicId
+INNER JOIN {databaseOwner}{objectQualifier}communityforums_Forums F ON F.ForumId = FT.ForumId
+INNER JOIN {databaseOwner}{objectQualifier}communityforums_Groups G ON G.ForumGroupId = F.ForumGroupId
+INNER JOIN {databaseOwner}{objectQualifier}communityforums_settings S ON S.ModuleId = F.ModuleId AND S.SettingsKey = F.ForumSettingsKey AND S.SettingName = 'INDEXCONTENT'
+WHERE F.Active = 1 AND S.SettingValue = 'true' AND F.ModuleId = @ModuleId
+GO
+/* issue 2071 - end - updates to SQL issues when multiple forum instances */
