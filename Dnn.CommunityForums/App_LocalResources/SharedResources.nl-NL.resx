@@ -2011,4 +2011,7 @@ Van,
   <data name="[RESX:User].Text" xml:space="preserve">
     <value>Gebruiker</value>
   </data>
+  <data name="[RESX:MoreActions].Text" xml:space="preserve">
+    <value>Meer acties</value>
+  </data>
 </root>

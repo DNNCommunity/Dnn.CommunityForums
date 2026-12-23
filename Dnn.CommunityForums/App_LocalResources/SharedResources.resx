@@ -1060,6 +1060,9 @@ From,
   <data name="[RESX:PinTopic].Text" xml:space="preserve">
     <value>Click to pin this topic</value>
   </data>
+  <data name="[RESX:MoreActions].Text" xml:space="preserve">
+    <value>More actions</value>
+  </data>
   <data name="[RESX:UnLock].Text" xml:space="preserve">
     <value>Unlock</value>
   </data>

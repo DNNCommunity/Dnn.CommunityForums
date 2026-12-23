@@ -465,6 +465,7 @@ namespace DotNetNuke.Modules.ActiveForums
             ClientResourceManager.RegisterScript(page: this.Page, filePath: $"{Globals.ModulePath}scripts/json2009.min.js");
             ClientResourceManager.RegisterScript(page: this.Page, filePath: $"{Globals.ModulePath}scripts/afcommon.js");
             ClientResourceManager.RegisterScript(page: this.Page, filePath: $"{Globals.ModulePath}scripts/afutils.js");
+            ClientResourceManager.RegisterScript(page: this.Page, filePath: $"{Globals.ModulePath}scripts/dcf-popup-menu.js");
             ClientResourceManager.RegisterScript(page: this.Page, filePath: $"{Globals.ModulePath}active/amlib.js");
             ClientResourceManager.RegisterStyleSheet(page: this.Page, filePath: $"{Globals.ModulePath}active/am-ui.css");
             ClientResourceManager.RegisterStyleSheet(page: this.Page, filePath: $"{Globals.ModulePath}Resources/native-dialog.css");

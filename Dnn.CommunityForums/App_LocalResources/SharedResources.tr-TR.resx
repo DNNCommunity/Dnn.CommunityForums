@@ -1980,4 +1980,7 @@ Saygılarımla,
   <data name="[RESX:User].Text" xml:space="preserve">
     <value>Kullanıcı</value>
   </data>
+  <data name="[RESX:MoreActions].Text" xml:space="preserve">
+    <value>Daha fazla işlem</value>
+  </data>
 </root>
