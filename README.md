@@ -37,6 +37,7 @@ We don't have every single feature documented, but what we have is [currently ma
 
 - DNN Community Forums 8.x requires DNN Platform 9.9 or newer
 - DNN Community Forums 9.x requires DNN Platform 9.11 or newer  
+- DNN Community Forums 10.x requires DNN Platform 9.13 or newer  
 
 ## Get Involved  
 

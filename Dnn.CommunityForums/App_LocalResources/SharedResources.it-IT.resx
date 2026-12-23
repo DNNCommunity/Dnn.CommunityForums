@@ -1974,4 +1974,7 @@ Da
   <data name="[RESX:User].Text" xml:space="preserve">
     <value>Utente</value>
   </data>
+  <data name="[RESX:MoreActions].Text" xml:space="preserve">
+    <value>Più azioni</value>
+  </data>
 </root>

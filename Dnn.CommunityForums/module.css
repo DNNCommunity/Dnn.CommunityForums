@@ -1495,6 +1495,54 @@ div.dcf-mod-edit-wrap {
 
 
 
+/* generic click-to-open popup menu (see afcommon.js) */
+
+.dcf-popup-menu {
+	position: relative;
+	display: inline-block;
+	list-style: none;
+}
+
+.dcf-popup-menu-toggle {
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+
+.dcf-popup-menu-content {
+	display: none;
+	position: absolute;
+	right: 0;
+	top: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	min-width: 10em;
+	white-space: nowrap;
+	background-color: #f9f9f9;
+	box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+	z-index: 10;
+}
+
+.dcf-popup-menu-content li {
+	display: block;
+	padding: 2px 6px;
+	cursor: pointer;
+}
+
+.dcf-popup-menu-content li:hover {
+	background-color: #f1f1f1;
+}
+
+.dcf-popup-menu.dcf-open > .dcf-popup-menu-content {
+	display: block;
+}
+
+/* hide the toggle when the menu has no items */
+.dcf-popup-menu-content:empty + .dcf-popup-menu-toggle {
+	display: none;
+}
+
 /* placeholders for topic splitter */
 
 .dcf-split-buttons-wrap {}
