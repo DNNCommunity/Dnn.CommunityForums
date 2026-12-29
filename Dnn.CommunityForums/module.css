@@ -1530,6 +1530,10 @@ div.dcf-mod-edit-wrap {
 	cursor: pointer;
 }
 
+.dcf-popup-menu-content li[hidden] {
+	display: none;
+}
+
 .dcf-popup-menu-content li:hover {
 	background-color: #f1f1f1;
 }
@@ -1538,8 +1542,9 @@ div.dcf-mod-edit-wrap {
 	display: block;
 }
 
-/* hide the toggle when the menu has no items */
-.dcf-popup-menu-content:empty + .dcf-popup-menu-toggle {
+/* hide the toggle when the menu has no visible items */
+.dcf-popup-menu-content:empty + .dcf-popup-menu-toggle,
+.dcf-popup-menu-toggle[hidden] {
 	display: none;
 }
 

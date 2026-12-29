@@ -68,3 +68,68 @@ test('clicking a menu item closes the menu', () => {
     document.getElementById('item1').click();
     assert.strictEqual(isOpen('m1'), false);
 });
+
+test('initially hides menus with whitespace or only hidden items', () => {
+    const dom = new JSDOM(`
+        <style>.hidden-item { display: none; }</style>
+        <div class="dcf-popup-menu"><ul class="dcf-popup-menu-content"> \n </ul><button class="dcf-popup-menu-toggle" id="empty"></button></div>
+        <div class="dcf-popup-menu"><ul class="dcf-popup-menu-content"><li class="hidden-item">Hidden</li><li hidden>Hidden</li></ul><button class="dcf-popup-menu-toggle" id="hidden"></button></div>
+        <div class="dcf-popup-menu"><ul class="dcf-popup-menu-content"><li style="visibility: hidden">Hidden</li><li>Visible</li></ul><button class="dcf-popup-menu-toggle" id="visible"></button></div>`, { runScripts: 'outside-only' });
+    dom.window.eval(script);
+    assert.strictEqual(dom.window.document.getElementById('empty').hidden, true);
+    assert.strictEqual(dom.window.document.getElementById('hidden').hidden, true);
+    assert.strictEqual(dom.window.document.getElementById('visible').hidden, false);
+    dom.window.close();
+});
+
+test('hides and closes an open menu when its last item is removed, then restores it', async () => {
+    const toggle = document.getElementById('t1');
+    const item = document.getElementById('item1');
+    const content = item.parentElement;
+    toggle.click();
+    item.remove();
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, true);
+    assert.strictEqual(isOpen('m1'), false);
+    assert.strictEqual(toggle.getAttribute('aria-expanded'), 'false');
+    assert.strictEqual(document.getElementById('t2').hidden, false);
+
+    content.appendChild(item);
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, false);
+    toggle.click();
+    assert.strictEqual(isOpen('m1'), true);
+});
+
+test('tracks changes to item visibility', async () => {
+    const toggle = document.getElementById('t1');
+    const item = document.getElementById('item1');
+    item.style.display = 'none';
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, true);
+    item.style.display = '';
+    item.hidden = true;
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, true);
+    item.hidden = false;
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, false);
+
+    const style = document.createElement('style');
+    style.textContent = '.hidden-item { visibility: hidden; }';
+    document.head.appendChild(style);
+    item.classList.add('hidden-item');
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, true);
+    item.classList.remove('hidden-item');
+    await Promise.resolve();
+    assert.strictEqual(toggle.hidden, false);
+});
+
+test('initializes menus added after the script runs', async () => {
+    const container = document.createElement('div');
+    container.innerHTML = '<div class="dcf-popup-menu"><ul class="dcf-popup-menu-content">  </ul><button class="dcf-popup-menu-toggle"></button></div>';
+    document.body.appendChild(container);
+    await Promise.resolve();
+    assert.strictEqual(container.querySelector('button').hidden, true);
+});
