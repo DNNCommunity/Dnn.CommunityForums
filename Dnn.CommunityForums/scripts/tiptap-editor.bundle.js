@@ -26608,6 +26608,9 @@ var Link = Mark.create({
   }
 });
 
+// src/index.ts
+var index_default$5 = Link;
+
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -49618,6 +49621,11 @@ var index_default = Mention;
 // DEALINGS IN THE SOFTWARE.
 
 
+const editorLinkOptions = {
+    isAllowedUri: (url, ctx) => ctx.defaultValidate(url) && !/^mailto:/i.test((url || '').replace(/\s/g, '')),
+    shouldAutoLink: (url) => index_default$5.options.shouldAutoLink(url) && !find$1(url).some(link => /^mailto:/i.test(link.href)),
+};
+
 class TipTapEditorController {
     constructor(editorID, initialText, tabId, moduleId, forumId) {
         this.createEditor(editorID, initialText, tabId, moduleId, forumId);
@@ -49753,7 +49761,7 @@ class TipTapEditorController {
             autofocus: true,
             content: `${initialText}`,
             extensions: [
-                index_default$4,
+                index_default$4.configure({ link: editorLinkOptions }),
                 index_default$3.configure({
                    allowBase64: true,
                    inline: true,
@@ -50157,4 +50165,4 @@ class TipTapEditorController {
     }
  }
 
-export { TipTapEditorController as default };
+export { TipTapEditorController as default, editorLinkOptions };
