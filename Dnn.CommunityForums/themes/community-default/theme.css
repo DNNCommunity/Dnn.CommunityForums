@@ -24,7 +24,9 @@
   text-align: end;
 }
 .dcf-break-word {
-  word-break: break-all;
+  word-break: normal;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .dnn-community-forums .afeditor {
   background: #fff;
@@ -467,7 +469,9 @@
   max-height: 7.5em;
   overflow: hidden;
   text-overflow: ellipsis;
-  word-break: break-all;
+  word-break: normal;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .dnn-community-forums .dcf-topics-view .dcf-topics .dcf-subject .dcf-topic-tools {
   display: flex;
