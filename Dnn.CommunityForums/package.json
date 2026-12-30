@@ -15,9 +15,11 @@
     "@tiptap/extension-drag-handle": "^3.23.2",
     "@tiptap/extension-file-handler": "^3.23.2",
     "@tiptap/extension-image": "^3.23.2",
+    "@tiptap/extension-link": "^3.23.2",
     "@tiptap/extension-mention": "^3.23.2",
     "@tiptap/starter-kit": "^3.23.2",
     "@tiptap/suggestion": "^3.23.2",
+    "linkifyjs": "^4.3.3",
     "rollup": "^4.60.3",
     "@rollup/plugin-node-resolve": "^16.0.3"
   }
