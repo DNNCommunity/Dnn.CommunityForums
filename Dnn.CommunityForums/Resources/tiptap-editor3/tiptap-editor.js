@@ -22,9 +22,16 @@ import { Editor } from '@tiptap/core'
 import { Focus } from '@tiptap/extensions'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
+import Link from '@tiptap/extension-link'
 import FileHandler from '@tiptap/extension-file-handler'
 import DragHandle from '@tiptap/extension-drag-handle'
 import Mention from '@tiptap/extension-mention'
+import { find } from 'linkifyjs'
+
+export const editorLinkOptions = {
+    isAllowedUri: (url, ctx) => ctx.defaultValidate(url) && !/^mailto:/i.test((url || '').replace(/\s/g, '')),
+    shouldAutoLink: (url) => Link.options.shouldAutoLink(url) && !find(url).some(link => /^mailto:/i.test(link.href)),
+}
 
 export default class TipTapEditorController {
     constructor(editorID, initialText, tabId, moduleId, forumId) {
@@ -162,7 +169,7 @@ export default class TipTapEditorController {
             autofocus: true,
             content: `${initialText}`,
             extensions: [
-                StarterKit,
+                StarterKit.configure({ link: editorLinkOptions }),
                 Image.configure({
                    allowBase64: true,
                    inline: true,
