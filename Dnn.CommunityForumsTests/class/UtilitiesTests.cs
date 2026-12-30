@@ -431,6 +431,22 @@ namespace DotNetNuke.Modules.ActiveForumsTests
         }
 
         [Test]
+        public void NormalizeBodyForStorage_DoesNotCreateLiveEventHandlers()
+        {
+            var result = Utilities.NormalizeBodyForStorage("&lt;img src=x onerror=alert(1)&gt;");
+
+            Assert.That(result, Does.Not.Contain("<img"));
+        }
+
+        [Test]
+        [TestCase("a<b", "a&lt;b")]
+        [TestCase(null, "")]
+        public void EncodeAngleBrackets_EncodesBrackets(string input, string expected)
+        {
+            Assert.That(Utilities.EncodeAngleBrackets(input), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void NormalizeHtmlForStorage_WithNull_ReturnsEmptyString()
         {
             // Act
@@ -656,6 +672,26 @@ namespace DotNetNuke.Modules.ActiveForumsTests
 
             // Assert
             Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        [TestCase("<b>hi</b> there", "hi there")]
+        [TestCase("<img src=x onerror=alert(1)>text", "text")]
+        [TestCase("<img src=x onerror=alert(1)", "&lt;img src=x onerror=alert(1)")]
+        [TestCase("a &lt;script&gt;alert(1)&lt;/script&gt;", "a alert(1)")]
+        [TestCase(null, "")]
+        public void CleanSummary_ReturnsPlainText(string input, string expected)
+        {
+            Assert.That(Utilities.CleanSummary(input), Is.EqualTo(expected));
+        }
+
+        [Test]
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("<p>safe</p>")]
+        public void RemoveJavaScript_LeavesSafeInputUnchanged(string input)
+        {
+            Assert.That(Utilities.RemoveJavaScript(input), Is.EqualTo(input));
         }
 
         [Test]

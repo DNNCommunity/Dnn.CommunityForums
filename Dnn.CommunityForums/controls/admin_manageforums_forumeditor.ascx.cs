@@ -514,6 +514,7 @@ namespace DotNetNuke.Modules.ActiveForums
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.UseFilter, parameters[3]);
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.AllowPostIcon, parameters[4]);
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.AllowEmoticons, parameters[5]);
+            // ALLOWSCRIPT-IGNORED: setting is still stored but no longer honored when cleaning posts.
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.AllowScript, parameters[6]);
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.IndexContent, parameters[7]);
             DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(this.ModuleId, sKey, ForumSettingKeys.AllowRSS, parameters[8]);
@@ -689,6 +690,7 @@ namespace DotNetNuke.Modules.ActiveForums
             this.rdEmotOn.Checked = featureSettings.AllowEmoticons;
             this.rdEmotOff.Checked = !featureSettings.AllowEmoticons;
 
+            // ALLOWSCRIPT-IGNORED: setting is still displayed but no longer honored when cleaning posts.
             this.rdScriptsOn.Checked = featureSettings.AllowScript;
             this.rdScriptsOff.Checked = !featureSettings.AllowScript;
 

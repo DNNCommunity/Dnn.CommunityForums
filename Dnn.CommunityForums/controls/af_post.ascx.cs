@@ -334,7 +334,8 @@ namespace DotNetNuke.Modules.ActiveForums
                 case "preview":
                     var message = e.Parameters[1];
 
-                    message = Utilities.CleanString(this.PortalId, message, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, this.ForumInfo.FeatureSettings.AllowScript, this.ForumModuleId, this.ImagePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
+                    // ALLOWSCRIPT-IGNORED: this.ForumInfo.FeatureSettings.AllowScript is no longer honored.
+                    message = Utilities.CleanString(this.PortalId, message, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, false /* this.ForumInfo.FeatureSettings.AllowScript */, this.ForumModuleId, this.ImagePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
                     message = Utilities.ManageImagePath(message, HttpContext.Current.Request.Url);
                     var user = DotNetNuke.Modules.ActiveForums.Controllers.ForumUserController.Instance.GetByUserId(this.PortalId, this.ModuleId, this.UserId);
                     message = TemplateUtils.PreviewTopic(this.ForumInfo, user, message, this.ImagePath, DateTime.UtcNow, this.ForumUser.CurrentUserType, this.UserId, this.TimeZoneOffset, this.Request.Url, this.Request.RawUrl);
@@ -658,10 +659,11 @@ namespace DotNetNuke.Modules.ActiveForums
             var subject = this.ctlForm.Subject;
             var body = this.ctlForm.Body;
             subject = Utilities.CleanString(this.PortalId, Utilities.XSSFilter(subject, true), false, EditorType.TEXTBOX, this.ForumInfo.FeatureSettings.UseFilter, false, this.ForumModuleId, this.themePath, false);
-            body = Utilities.CleanString(this.PortalId, body, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, this.ForumInfo.FeatureSettings.AllowScript, this.ForumModuleId, this.themePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
+            // ALLOWSCRIPT-IGNORED: this.ForumInfo.FeatureSettings.AllowScript is no longer honored.
+            body = Utilities.CleanString(this.PortalId, body, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, false /* this.ForumInfo.FeatureSettings.AllowScript */, this.ForumModuleId, this.themePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
             subject = Utilities.NormalizeHtmlForStorage(subject);
             body = Utilities.NormalizeHtmlForStorage(body);
-            var summary = Utilities.NormalizeHtmlForStorage(this.ctlForm.Summary);
+            var summary = Utilities.CleanSummary(this.ctlForm.Summary);
             int authorId;
             string authorName;
             if (this.Request.IsAuthenticated)
@@ -908,7 +910,8 @@ namespace DotNetNuke.Modules.ActiveForums
             var subject = this.ctlForm.Subject;
             var body = this.ctlForm.Body;
             subject = Utilities.CleanString(this.PortalId, subject, false, EditorType.TEXTBOX, this.ForumInfo.FeatureSettings.UseFilter, false, this.ForumModuleId, this.themePath, false);
-            body = Utilities.CleanString(this.PortalId, body, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, this.ForumInfo.FeatureSettings.AllowScript, this.ForumModuleId, this.themePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
+            // ALLOWSCRIPT-IGNORED: this.ForumInfo.FeatureSettings.AllowScript is no longer honored.
+            body = Utilities.CleanString(this.PortalId, body, this.allowHTML, this.editorType, this.ForumInfo.FeatureSettings.UseFilter, false /* this.ForumInfo.FeatureSettings.AllowScript */, this.ForumModuleId, this.themePath, this.ForumInfo.FeatureSettings.AllowEmoticons);
             subject = Utilities.NormalizeHtmlForStorage(subject);
             body = Utilities.NormalizeHtmlForStorage(body);
 

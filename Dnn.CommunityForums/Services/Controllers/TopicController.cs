@@ -600,7 +600,7 @@ namespace DotNetNuke.Modules.ActiveForums.Services.Controllers
                             (Modules.ActiveForums.Controllers.PermissionController.HasRequiredPerm(originalTopic.Forum.Security.EditRoleIds, forumUser.UserRoleIds) && this.UserInfo.UserID == originalTopic.Content.AuthorId)
                             )
                         {
-                            string subject = Utilities.XSSFilter(dto.Topic.Subject, true);
+                            string subject = Utilities.CleanString(this.ActiveModule.PortalID, dto.Topic.Subject, false, EditorType.TEXTBOX, false, false, this.ForumModuleId, string.Empty, false);
                             originalTopic.Content.Subject = subject;
                             originalTopic.TopicUrl = DotNetNuke.Modules.ActiveForums.Controllers.UrlController.BuildTopicUrlSegment(portalId: this.ActiveModule.PortalID, moduleId: this.ForumModuleId, topicId: topicId, subject: subject, forumInfo: originalTopic.Forum);
 
@@ -623,7 +623,7 @@ namespace DotNetNuke.Modules.ActiveForums.Services.Controllers
                                 )
                                 )
                             {
-                                originalTopic.IsLocked = dto.Topic.IsLocked;
+                                originalTopic.IsPinned = dto.Topic.IsPinned;
                             }
 
                             originalTopic.Priority = dto.Topic.Priority;
@@ -631,7 +631,12 @@ namespace DotNetNuke.Modules.ActiveForums.Services.Controllers
 
                             if (originalTopic.Forum.Properties != null && originalTopic.Forum.Properties.Count > 0)
                             {
-                                originalTopic.TopicProperties = dto.Topic.TopicProperties.ToList();
+                                originalTopic.TopicProperties = dto.Topic.TopicProperties.Select(p =>
+                                {
+                                    p.TopicId = topicId;
+                                    p.Value = Utilities.CleanString(this.ActiveModule.PortalID, p.Value, false, EditorType.TEXTBOX, false, false, this.ForumModuleId, string.Empty, false);
+                                    return p;
+                                }).ToList();
                             }
 
                             DotNetNuke.Modules.ActiveForums.Controllers.TopicController.Save(originalTopic);

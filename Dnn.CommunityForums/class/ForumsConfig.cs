@@ -568,6 +568,7 @@ namespace DotNetNuke.Modules.ActiveForums
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.AllowPostIcon, "false");
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.AllowLikes, "true");
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.AllowEmoticons, "false");
+                // ALLOWSCRIPT-IGNORED: setting is still stored but no longer honored when cleaning posts.
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.AllowScript, "false");
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.IndexContent, "true");
                 DotNetNuke.Modules.ActiveForums.Controllers.SettingsController.Instance.SaveSetting(moduleId, sKey, ForumSettingKeys.AllowRSS, "true");

@@ -14,6 +14,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style type="text/css">
             /* Reset Styles */
         html, body{height:100%;width:100%;}
@@ -33,6 +34,12 @@
         #templateContainer{
             border: 1px solid #eeeeee;
             box-shadow: 0px 0px 3px 0px #eee;
+        }
+        .postContent{word-wrap:break-word; overflow-wrap:break-word;}
+        .postContent img{max-width:100%; height:auto;}
+        @media screen and (max-width:480px){
+            .contentPadding{padding:15px !important;}
+            .postAuthor, .postContent{display:block; width:auto !important;}
         }
 
             /* Pre Header Styles */
@@ -100,8 +107,11 @@
     <table cellpadding="0" cellspacing="0" border="0" width="100%" height="100%" id="backgroundTable">
         <tr>
             <td align="center" valign="top">
+                <!--[if mso]>
+                <table border="0" cellpadding="0" cellspacing="0" width="600" align="center"><tr><td>
+                <![endif]-->
                 <!-- // Begin Template Preheader \\ -->
-                <table border="0" cellpadding="0" cellspacing="0" id="templatePreheader" width="600">
+                <table border="0" cellpadding="0" cellspacing="0" id="templatePreheader" width="100%" style="max-width:600px;">
                     <tr align="right">
                         <td valign="top" class="preheaderContent">
 
@@ -117,15 +127,15 @@
                 </table>
                 <!-- // End Template Preheader \\ -->
                 <!-- // Begin Template body \\ -->
-                <table border="0" cellpadding="0" cellspacing="0" width="600" id="templateContainer" style="border: 1px solid #eeeeee;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" id="templateContainer" style="width:100%; max-width:600px; border: 1px solid #eeeeee;">
                     <tr>
                         <td align="center" valign="top">
                             <!-- // Begin Template Header \\ -->
-                            <table border="0" cellpadding="30" cellspacing="0" width="600" id="templateHeader">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" id="templateHeader">
                                 <tr>
-                                    <td class="headerContent">
+                                    <td class="headerContent contentPadding" style="padding:30px;">
                                         <a href="[PORTAL:SCHEME]://[PORTAL:URL]">
-                                            <img src="[DCF:PORTALLOGOURL]" style="max-width: 600px;" id="headerImage campaign-icon" width="200" />
+                                            <img src="[DCF:PORTALLOGOURL]" style="max-width:100%; height:auto;" id="headerImage campaign-icon" width="200" />
                                         </a>
 
                                     </td>
@@ -137,7 +147,7 @@
                     <tr>
                         <td align="center" valign="top">
                             <!-- // Begin Template Sub Header \\ -->
-                            <table border="0" cellpadding="0" cellspacing="0" width="600" id="templateSubHeader">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" id="templateSubHeader">
                                 <tr>
                                     <td class="subHeaderContent" bgcolor="#417CD3" width="66%" align="left">
                                         <h2 style="color: #fff; font-weight: 100; font-size: 24px;">Notifications</h2>
@@ -155,7 +165,7 @@
                     <tr>
                         <td align="center" valign="top" bgcolor="#ffffff">
                             <!-- // Begin Template Body \\ -->
-                            <table border="0" cellpadding="0" cellspacing="0" width="600" id="templateBody">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" id="templateBody">
                                 <tr>
                                     <td valign="top" align="right">
                                         <strong>[RESX:EmailNotificationGreeting]</strong>
@@ -171,19 +181,14 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        <table border="0" cellpadding="30" cellspacing="0" width="100%">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                             <tr>
-                                                <td valign="top">
-                                                    <table width="80" border="0" cellspacing="0" cellpadding="8" align="left">
+                                                <td valign="top" class="contentPadding" style="padding:30px;">
+                                                    <table width="100%" border="0" cellspacing="0" cellpadding="8">
                                                         <tr>
-                                                            <td>[FORUMAUTHOR:USERPROFILELINK|<a href="{0}" class="af-profile-link" rel="nofollow">[FORUMAUTHOR:AVATAR:60]<br />[FORUMAUTHOR:DISPLAYNAME]</a>|[FORUMAUTHOR:AVATAR:60]<br />[FORUMAUTHOR:DISPLAYNAME]]
+                                                            <td width="80" valign="top" class="postAuthor">[FORUMAUTHOR:USERPROFILELINK|<a href="{0}" class="af-profile-link" rel="nofollow">[FORUMAUTHOR:AVATAR:60]<br />[FORUMAUTHOR:DISPLAYNAME]</a>|[FORUMAUTHOR:AVATAR:60]<br />[FORUMAUTHOR:DISPLAYNAME]]
                                                             </td>
-                                                        </tr>
-                                                    </table>
-
-                                                    <table width="350" border="0" cellspacing="0" cellpadding="8" align="left">
-                                                        <tr>
-                                                            <td>[FORUMPOST:BODY]
+                                                            <td valign="top" class="postContent" style="word-wrap:break-word; overflow-wrap:break-word;">[FORUMPOST:BODY]
                                                             </td>
                                                         </tr>
                                                     </table>
@@ -199,9 +204,9 @@
                     </tr>
                     <tr>
                         <td align="center" valign="top">
-                            <table border="0" cellpadding="30" cellspacing="0" width="600" id="templateFooter">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" id="templateFooter">
                                 <tr>
-                                    <td valign="top" class="footerContent">
+                                    <td valign="top" class="footerContent contentPadding" style="padding:30px;">
                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                             <tr>
                                                 <td align="center">
@@ -224,7 +229,7 @@
                 </table>
                 <!-- // End Template Body \\ -->
                 <!-- // Begin Template footer \\ -->
-                <table border="0" cellpadding="0" cellspacing="0" id="bodyTemplateFooter" width="600">
+                <table border="0" cellpadding="0" cellspacing="0" id="bodyTemplateFooter" width="100%" style="max-width:600px;">
                     <tr>
                         <td valign="top" class="bodyFooterContent">
 
@@ -248,6 +253,9 @@
                     </tr>
                 </table>
                 <!-- // End Template footer \\ -->
+                <!--[if mso]>
+                </td></tr></table>
+                <![endif]-->
             </td>
         </tr>
     </table>

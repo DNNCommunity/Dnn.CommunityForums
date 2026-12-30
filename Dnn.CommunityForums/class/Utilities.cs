@@ -463,13 +463,15 @@ namespace DotNetNuke.Modules.ActiveForums
                     }
                 }
 
-                if (!allowScript)
+                // ALLOWSCRIPT-IGNORED: the allowScript parameter is no longer honored; scripts are always removed.
+                // if (!allowScript)
                 {
                     sClean = RemoveScriptTags(sClean);
                     sClean = DecodeBrackets(sClean);
                     sClean = XSSFilter(sClean);
                 }
 
+                sClean = RemoveJavaScript(sClean);
                 sClean = EncodeBrackets(sClean);
             }
 
@@ -563,6 +565,22 @@ namespace DotNetNuke.Modules.ActiveForums
         internal static string NormalizeHtmlForStorage(string text)
         {
             return string.IsNullOrEmpty(text) ? string.Empty : WebUtility.HtmlDecode(text);
+        }
+
+        /// <summary>Decodes the body once for storage, then re-applies the script filters because decoding can turn encoded markup from the editor into live markup.</summary>
+        /// <param name="body">The cleaned body.</param>
+        /// <returns>The body to store.</returns>
+        internal static string NormalizeBodyForStorage(string body)
+        {
+            return XSSFilter(RemoveScriptTags(NormalizeHtmlForStorage(body)));
+        }
+
+        /// <summary>Encodes angle brackets left over after tags are stripped so the text cannot start a tag when rendered.</summary>
+        /// <param name="text">The text to encode.</param>
+        /// <returns>The text with <c>&lt;</c> and <c>&gt;</c> encoded.</returns>
+        internal static string EncodeAngleBrackets(string text)
+        {
+            return string.IsNullOrEmpty(text) ? string.Empty : text.Replace("<", "&lt;").Replace(">", "&gt;");
         }
 
         private static string CleanEditor(int portalId, string text, bool useFilter, int moduleId, string themePath, bool processEmoticons)
@@ -680,6 +698,29 @@ namespace DotNetNuke.Modules.ActiveForums
             sText = sText.Replace("AFHOLD:", "AF:DIR:");
 
             return sText;
+        }
+
+        private static readonly Lazy<Func<string, string>> DnnCleanOutOfJavascript = new Lazy<Func<string, string>>(() =>
+        {
+            // HtmlUtils.CleanOutOfJavascript only exists in newer DNN versions; the module still supports 9.13, where the regex filters are the only defense.
+            var method = typeof(DotNetNuke.Common.Utilities.HtmlUtils).GetMethod("CleanOutOfJavascript", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string) }, null);
+            return method == null ? null : (Func<string, string>)Delegate.CreateDelegate(typeof(Func<string, string>), method);
+        });
+
+        /// <summary>Removes JavaScript (script elements, event handler attributes, javascript: URLs) using DNN's HtmlUtils when the installed DNN version provides it.</summary>
+        /// <param name="html">The HTML to clean.</param>
+        /// <returns>The cleaned HTML, or the original HTML when DNN does not provide the API.</returns>
+        internal static string RemoveJavaScript(string html)
+        {
+            return string.IsNullOrEmpty(html) || DnnCleanOutOfJavascript.Value == null ? html : DnnCleanOutOfJavascript.Value(html);
+        }
+
+        /// <summary>Treats a topic summary as plain text by stripping all tags with DNN's HtmlUtils and encoding any leftover angle brackets.</summary>
+        /// <param name="summary">The summary text.</param>
+        /// <returns>Plain text safe to render as HTML.</returns>
+        internal static string CleanSummary(string summary)
+        {
+            return EncodeAngleBrackets(DotNetNuke.Common.Utilities.HtmlUtils.StripTags(NormalizeHtmlForStorage(summary), false));
         }
 
         public static string XSSFilter(string sText = "", bool removeHTML = false)

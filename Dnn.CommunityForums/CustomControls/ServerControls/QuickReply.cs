@@ -215,7 +215,8 @@ namespace DotNetNuke.Modules.ActiveForums.Controls
             // TODO: Check for allowhtml
             bool allowHtml = false;
 
-            sBody = Utilities.CleanString(this.portalId, HttpContext.Current.Request.Form["txtBody"], allowHtml, EditorType.TEXTBOX, forumInfo.FeatureSettings.UseFilter, forumInfo.FeatureSettings.AllowScript, this.moduleId, this.ThemePath, forumInfo.FeatureSettings.AllowEmoticons);
+            // ALLOWSCRIPT-IGNORED: forumInfo.FeatureSettings.AllowScript is no longer honored.
+            sBody = Utilities.CleanString(this.portalId, HttpContext.Current.Request.Form["txtBody"], allowHtml, EditorType.TEXTBOX, forumInfo.FeatureSettings.UseFilter, false /* forumInfo.FeatureSettings.AllowScript */, this.moduleId, this.ThemePath, forumInfo.FeatureSettings.AllowEmoticons);
             ri.TopicId = this.TopicId;
             ri.ReplyToId = this.TopicId;
             ri.Content.AuthorId = this.UserId;
